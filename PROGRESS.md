@@ -9,3 +9,5 @@ REL-001 BLOCKED GitHub недоступен.
 QA IN PROGRESS: metrics.js, FPS и p50/95/99 обоих циклов. Chromium file:// ERR_BLOCKED_BY_ADMINISTRATOR. ENG-002 следующий. Локальный bundle не синхронизирован с GitHub.
 
 DriveHTML main: ENG-001 TESTED: 461cafb импортировал 19 файлов. ENG-003/004 IN PROGRESS: проверка file:// и упаковка HTML в Actions. ENG-002: сборка C++ в WASM пока не восстановлена.
+
+ENG-003/004 IN PROGRESS: run 51432460464 unsupported Ubuntu 26, pinned 24.04. PHY/CAM IN PROGRESS: control.js fixed 120 Hz steering and camera correction only. Original tick still variable, binary offsets unchanged. Offline Chromium set_content 12 km/h pause/resume quality OK; file scheme blocked locally. Next recover C++ tick and compare trajectory. Build via python build.py, tracked Racing.html remains baseline.
