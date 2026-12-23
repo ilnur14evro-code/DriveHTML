@@ -1,0 +1,21 @@
+name: Import Racing
+on:
+  push:
+    paths: ['Racing-src.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo '8e611fb00430befce3059ae908963a571428c2d3b50d1bccc64f1e63b835bb2b  Racing-src.zip' | sha256sum -c -
+          unzip -n Racing-src.zip -x '.github/*' README.md
+          test -s Racing.html
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git add .
+          git commit -m 'ENG-001: import verified Racing sources'
+          git push origin HEAD:main
