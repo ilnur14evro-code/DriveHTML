@@ -1,0 +1,21 @@
+name: Racing offline
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python build.py
+          sha256sum Racing.html > Racing.html.sha256
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Racing
+          path: |
+            Racing.html
+            Racing.html.sha256

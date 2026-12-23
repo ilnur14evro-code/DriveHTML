@@ -7,3 +7,5 @@ UI IN PROGRESS пауза P, настройки, ручной тормоз (би
 QA IN PROGRESS нет проверки file://, телефона, GPU и нагрузочных тестов.
 REL-001 BLOCKED GitHub недоступен.
 QA IN PROGRESS: metrics.js, FPS и p50/95/99 обоих циклов. Chromium file:// ERR_BLOCKED_BY_ADMINISTRATOR. ENG-002 следующий. Локальный bundle не синхронизирован с GitHub.
+
+DriveHTML main: ENG-001 TESTED: 461cafb импортировал 19 файлов. ENG-003/004 IN PROGRESS: проверка file:// и упаковка HTML в Actions. ENG-002: сборка C++ в WASM пока не восстановлена.
