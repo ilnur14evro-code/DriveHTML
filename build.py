@@ -1,0 +1,6 @@
+from pathlib import Path
+s=Path('web/index.html').read_text().replace('</header>','<button id=pauseBtn>Ⅱ</button></header>').replace('<button data-k=8>', '<button data-k=16>РУЧН.</button><button data-k=8>').replace('</footer>', '</footer>'+Path('ui.html').read_text())
+s=s.replace('onkeydown=e=>{','clearInput=()=>{keys={};last=0};onkeydown=e=>{if(prefs.open)return;').replace('function draw(t){let dt','function draw(t){if(prefs.open||(eco.checked&&last&&t-last<32)){requestAnimationFrame(draw);return}let dt').replace('*(.34+.22*b)','*(.34+.22*b)*sens.value/100').replace('target=yaw+turn*Math.min(.105,Math.abs(v)*.008)+.17*rot','target=yaw+(turn*Math.min(.105,Math.abs(v)*.008)+.17*rot)*lead.value/100')
+s=s.replace("</footer>","</footer><script>"+Path("metrics.js").read_text()+"</script>")
+s=s.replace("let dt=last?", "frameStats(t,typeof gl!==\"undefined\" \x26\x26 gl?\"WebGL\":\"Canvas\");let dt=last?")
+Path('Racing.html').write_text(s)
