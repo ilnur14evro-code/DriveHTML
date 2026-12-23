@@ -1,7 +1,7 @@
 name: Racing offline
 on: [push, workflow_dispatch]
 permissions:
-  contents: read
+  contents: write
 jobs:
   browser:
     runs-on: ubuntu-24.04
@@ -19,3 +19,12 @@ jobs:
           path: |
             Racing.html
             Racing.html.sha256
+      - name: Publish preview
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[preview]'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c Racing.html.sha256
+          tag="preview-$GITHUB_RUN_ID"
+          gh release create "$tag" Racing.html Racing.html.sha256 --target "$GITHUB_SHA" --prerelease --title "Racing Glyph3D · $tag" --notes "Промежуточная версия. Скачайте Racing.html и откройте в браузере. Обновлены руление и камера. Используется исходный WASM."
+          gh release view "$tag" --json url,assets
