@@ -1,3 +1,4 @@
+const vehicle=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob("VEHICLE_BYTES"),x=>x.charCodeAt(0))),{env:Math}).exports;
 let lag=0,turn=0,ready=false;
 const controls=new Float64Array(2);
 let cachedState;
@@ -8,19 +9,21 @@ function run(w,h,k,dt){
  if(cachedState?.buffer!==E.memory.buffer) cachedState=new Float64Array(E.memory.buffer);
  const m=cachedState,i=4022454;
  dt=Number.isFinite(dt)?Math.max(0,Math.min(dt,.1)):0;
- if(!ready||k&32){ready=true;controls.fill(0);turn=lag=0;return E.tick(w,h,k,dt)}
+ if(!ready||k&32){vehicle.resetVehicle();ready=true;controls.fill(0);turn=lag=0;return E.tick(w,h,k,dt)}
  const v=m[4000175]/3.6,u=((k>>1)&1)-(k&1),step=1/120;
  controls[0]+=dt;
  while(controls[0]+1e-12>=step){
   controls[0]-=step;
   turn+=(u-turn)*(u?steerGain:releaseGain);
-  const desired=turn*v/(4.8+.035*v*v)*(.34+((k&16)?.22:0))*sens.value/100;
-  controls[1]+=(desired-controls[1])*yawGain;
+  controls[1]=vehicle.advance(v,turn*sens.value/100,k&16);
+  const slip=vehicle.sideSpeed()*step;
+  m[i]+=slip*Math.cos(m[i+2]);
+  m[i+1]-=slip*Math.sin(m[i+2]);
   m[i+2]+=controls[1]*step;
   const target=m[i+2]+(turn*Math.min(.105,Math.abs(v)*.008)+.17*controls[1])*lead.value/100;
   const error=target-m[i+3];
   lag+=(Math.atan2(Math.sin(error),Math.cos(error))*81-18*lag)*step;
   m[i+3]+=lag*step*.48;
  }
- return E.tick(w,h,k,dt)
+ return E.tick(w,h,k&~3,dt)
 }

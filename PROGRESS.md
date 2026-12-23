@@ -15,3 +15,5 @@ ENG-003/004 IN PROGRESS: run 51432460464 unsupported Ubuntu 26, pinned 24.04. PH
 ENG-004 TESTED: offline Chromium file:// CI 51432976135. REL-001 IN PROGRESS: publish prerelease with checksum after tests via [preview] or manual dispatch. Final release pending.
 
 PHY IN PROGRESS: ограничение dt, кэш представления памяти, коэффициенты фильтров. tests/steering.cjs проверяет коррекцию без WASM tick на 30–144 FPS. REL preview-51434154219 success. Следующий шаг: отделить интегратор движения от tick.
+
+PHY partial: engine/vehicle.cpp compiled by clang wasm32, lateral four contact forces, yaw inertia, load shift. Original longitudinal tick retained. tests/steering.cjs superseded (unexpanded WASM token); tests/vehicle.cpp native. Check reverse speed sign, collision sync and combined forces next. Not full vehicle model.
