@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
+          node tests/steering.cjs
           python build.py
           sha256sum Racing.html > Racing.html.sha256
           pip install playwright==1.51.0

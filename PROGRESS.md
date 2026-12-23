@@ -13,3 +13,5 @@ DriveHTML main: ENG-001 TESTED: 461cafb импортировал 19 файлов
 ENG-003/004 IN PROGRESS: run 51432460464 unsupported Ubuntu 26, pinned 24.04. PHY/CAM IN PROGRESS: control.js fixed 120 Hz steering and camera correction only. Original tick still variable, binary offsets unchanged. Offline Chromium set_content 12 km/h pause/resume quality OK; file scheme blocked locally. Next recover C++ tick and compare trajectory. Build via python build.py, tracked Racing.html remains baseline.
 
 ENG-004 TESTED: offline Chromium file:// CI 51432976135. REL-001 IN PROGRESS: publish prerelease with checksum after tests via [preview] or manual dispatch. Final release pending.
+
+PHY IN PROGRESS: ограничение dt, кэш представления памяти, коэффициенты фильтров. tests/steering.cjs проверяет коррекцию без WASM tick на 30–144 FPS. REL preview-51434154219 success. Следующий шаг: отделить интегратор движения от tick.
