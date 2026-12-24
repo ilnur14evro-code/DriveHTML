@@ -29,3 +29,5 @@ PHY CCD IN PROGRESS: export legacy track.h objects at build; sweep three circles
 PHY IN PROGRESS: rotational chord subdivision, initial overlap correction for one deepest contact per step. tests/sweep.cjs added but NOT RUN. No multi-contact solver, torque response or validated visual alignment. No build/CI.
 
 Racing.md PHY-002/005/014 partial: pose interpolation, low-speed blend, offset impulses with limited friction. Not tested. Remaining displacement discarded on collision, multi-contact unresolved. Earlier JS mock needs contactImpulse. No build/CI.
+
+Test pad: optional north-up Canvas with grid and turn circles. Flat dry surface, bypass sweep and boundaries. Mode switch resets pose. Legacy tick remains underneath; browser integration not tested.

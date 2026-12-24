@@ -23,7 +23,12 @@ static int assists=7;
 static double grade,road[4],grip[4]={1,1,1,1};
 static double hillAt(double z){return 3*sin(z*.039)+1.4*sin(z*.073);}
 extern "C" void surface(double x,double z,double yaw,int flags){
- assists=flags;
+ assists=flags&7;
+ if(flags&8){
+  grade=0;
+  for(int n=0;n<4;n++){road[n]=0;grip[n]=.97;}
+  return;
+ }
  double s=sin(yaw),c=cos(yaw);
  grade=(hillAt(z+.5)-hillAt(z-.5))*c;
  for(int n=0;n<4;n++){
