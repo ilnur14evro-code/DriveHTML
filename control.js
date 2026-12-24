@@ -85,6 +85,6 @@ function run(w,h,k,dt){
   currentPose[j]=m[i+j];
   m[i+j]=previousPose[j]+alpha*(currentPose[j]-previousPose[j]);
  }
- try{if(pad)drawPad(m,i);return E.tick(w,h,k&~31,0)}
+ try{if(pad)drawPad(m,i);const frame=E.tick(w,h,k&~31,0);m[4000175]=Math.abs(vehicle.velocity())*3.6;return frame}
  finally{for(let j=0;j<4;j++)m[i+j]=currentPose[j]}
 }
