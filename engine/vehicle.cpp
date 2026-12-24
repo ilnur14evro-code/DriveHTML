@@ -14,6 +14,7 @@ static Spring corners[4];
 static double lateral,rate,transfer,prevSpeed,ax,loads[4];
 static bool initialized;
 static double limit(double x,double m){return x>m?m:x< -m?-m:x;}
+static double snapshot[4];
 static double longitudinal,omega[4],shift;
 static int gear;
 static double absd(double x){return __builtin_fabs(x);}
@@ -80,7 +81,7 @@ static double drivetrain(double speed,int n,double contact,double load){
  double torque=490-0.000012*(rpm-4150)*(rpm-4150);
  if(rpm>7300||shift>0||braking||(!gas&&!back)||(back&&speed< -10))torque=0;
  double drive=torque*ratio*.89*(back?-1:1)*(n<2?.18:.32);
- double coupling=limit((omega[n^1]-omega[n])*8,135);
+ double coupling=limit((snapshot[n^1]-snapshot[n])*8,135);
  double brake=braking?(n<2?1760:1120):0;
  double force=0;
  for(int j=0;j<8;j++){
@@ -104,6 +105,7 @@ extern "C" double advance(double speed,double steer,int hand){
  if(initialized) ax+=.12*(limit((speed-prevSpeed)/dt,12)-ax);
  initialized=true;prevSpeed=speed;
  double fy=0,moment=0;thrust=0;
+ for(int j=0;j<4;j++)snapshot[j]=omega[j];
  const double pitchLoad=mass*ax*.49/L;
  const double aero=.32*speed*speed;
  double total=0;
