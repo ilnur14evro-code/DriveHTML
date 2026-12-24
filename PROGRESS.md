@@ -17,3 +17,5 @@ ENG-004 TESTED: offline Chromium file:// CI 51432976135. REL-001 IN PROGRESS: pu
 PHY IN PROGRESS: ограничение dt, кэш представления памяти, коэффициенты фильтров. tests/steering.cjs проверяет коррекцию без WASM tick на 30–144 FPS. REL preview-51434154219 success. Следующий шаг: отделить интегратор движения от tick.
 
 PHY partial: engine/vehicle.cpp compiled by clang wasm32, lateral four contact forces, yaw inertia, load shift. Original longitudinal tick retained. tests/steering.cjs superseded (unexpanded WASM token); tests/vehicle.cpp native. Check reverse speed sign, collision sync and combined forces next. Not full vehicle model.
+
+PHY IN PROGRESS: CI 51436805150 passed previous vehicle. Four damped load responses, longitudinal transfer from observed acceleration, approximate friction budget, lateral tire curve and speed-dependent downforce. No road travel inputs yet. 3600 step regression and load checks added. Original tick still owns driveline/collisions. Next recover explicit signed velocity ABI.

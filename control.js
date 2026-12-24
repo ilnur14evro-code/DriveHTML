@@ -8,6 +8,7 @@ const yawGain=1-Math.exp(-23/120);
 function run(w,h,k,dt){
  if(cachedState?.buffer!==E.memory.buffer) cachedState=new Float64Array(E.memory.buffer);
  const m=cachedState,i=4022454;
+ if(dt>.3){controls[0]=0;turn=lag=0;vehicle.resetVehicle();dt=0;}
  dt=Number.isFinite(dt)?Math.max(0,Math.min(dt,.1)):0;
  if(!ready||k&32){vehicle.resetVehicle();ready=true;controls.fill(0);turn=lag=0;return E.tick(w,h,k,dt)}
  const v=m[4000175]/3.6,u=((k>>1)&1)-(k&1),step=1/120;

@@ -11,4 +11,16 @@ int main(){
  last=r;
  }}
  resetVehicle();assert(advance(-5,.3,0)<0);
+ resetVehicle();
+ for(int i=0;i<3600;i++){
+  double speed=i<1200?i*.02:i<2400?24:24-(i-2400)*.02;
+  double r=advance(speed,((i/180)%2?1:-1)*.4,i%600<36);
+  assert(__builtin_isfinite(r)&&__builtin_isfinite(sideSpeed()));
+  for(double f:loads)assert(f>=0&&f<20000);
+ }
+ resetVehicle();
+ for(int i=0;i<120;i++)advance(10+i*.04,0,0);
+ assert(loads[0]<1450*9.81*.5*1.48/2.68);
+ assert(loads[2]>1450*9.81*.5*1.2/2.68);
+ assert(sideSpeed()==0);
 }
