@@ -31,3 +31,5 @@ PHY IN PROGRESS: rotational chord subdivision, initial overlap correction for on
 Racing.md PHY-002/005/014 partial: pose interpolation, low-speed blend, offset impulses with limited friction. Not tested. Remaining displacement discarded on collision, multi-contact unresolved. Earlier JS mock needs contactImpulse. No build/CI.
 
 Test pad: optional north-up Canvas with grid and turn circles. Flat dry surface, bypass sweep and boundaries. Mode switch resets pose. Legacy tick remains underneath; browser integration not tested.
+
+Full preview checkpoint requested for dd7d0ada69aac9094985e12010845f12aad45492. Pending CI.
