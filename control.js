@@ -16,6 +16,7 @@ function run(w,h,k,dt){
  while(controls[0]+1e-12>=step){
   controls[0]-=step;
   turn+=(u-turn)*(u?steerGain:releaseGain);
+  vehicle.surface(m[i],m[i+1],m[i+2],(assistABS.checked?1:0)|(assistTCS.checked?2:0)|(assistESP.checked?4:0));
   controls[1]=vehicle.integrate(turn*sens.value/100,k);
   const v=vehicle.velocity();
   m[4000175]=v*3.6;
@@ -23,6 +24,12 @@ function run(w,h,k,dt){
   const slip=vehicle.sideSpeed()*step;
   m[i]+=slip*Math.cos(m[i+2]);
   m[i+1]-=slip*Math.sin(m[i+2]);
+  for(let axis=0;axis<2;axis++){
+   if(Math.abs(m[i+axis])<=297)continue;
+   const normal=-Math.sign(m[i+axis]),angle=m[i+2];
+   m[i+axis]=-297*normal;
+   vehicle.impact(normal*(axis?Math.cos(angle):Math.sin(angle)),normal*(axis?-Math.sin(angle):Math.cos(angle)));
+  }
   m[i+2]+=controls[1]*step;
   const target=m[i+2]+(turn*Math.min(.105,Math.abs(v)*.008)+.17*controls[1])*lead.value/100;
   const error=target-m[i+3];

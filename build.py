@@ -1,7 +1,7 @@
 import subprocess,base64,tempfile
 with tempfile.TemporaryDirectory() as tmp:
  out=tmp+'/vehicle.wasm'
- subprocess.run(['clang++','--target=wasm32','-std=c++20','-O3','-nostdlib','-fno-builtin','-Wl,--no-entry,--allow-undefined,--export=integrate,--export=velocity,--export=transmission,--export=advance,--export=sideSpeed,--export=resetVehicle','engine/vehicle.cpp','-o',out],check=True)
+ subprocess.run(['clang++','--target=wasm32','-std=c++20','-O3','-nostdlib','-fno-builtin','-Wl,--no-entry,--allow-undefined,--export=impact,--export=surface,--export=integrate,--export=velocity,--export=transmission,--export=advance,--export=sideSpeed,--export=resetVehicle','engine/vehicle.cpp','-o',out],check=True)
  vehicle=base64.b64encode(open(out,'rb').read()).decode()
 from pathlib import Path
 s=Path('web/index.html').read_text().replace('</header>','<button id=pauseBtn>Ⅱ</button></header>').replace('<button data-k=8>', '<button data-k=16>РУЧН.</button><button data-k=8>').replace('</footer>', '</footer>'+Path('ui.html').read_text())

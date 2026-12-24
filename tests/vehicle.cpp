@@ -29,4 +29,8 @@ int main(){
  for(int i=0;i<1200;i++)integrate(0,8);
  assert(velocity()< -1);
  resetVehicle();assert(velocity()==0);
+ longitudinal=20;impact(-1,0);assert(velocity()<0);
+ double after=velocity();impact(-1,0);assert(velocity()==after);
+ surface(10,0,0,7);assert(grade>.2);
+ surface(10,0,1.57079632679,0);assert(absd(grade)<1e-8);
 }

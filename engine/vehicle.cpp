@@ -19,6 +19,28 @@ static int gear;
 static double absd(double x){return __builtin_fabs(x);}
 extern "C" double velocity(){return longitudinal;}
 extern "C" int transmission(){return gear+1;}
+static int assists=7;
+static double grade,road[4],grip[4]={1,1,1,1};
+static double hillAt(double z){return 3*sin(z*.039)+1.4*sin(z*.073);}
+extern "C" void surface(double x,double z,double yaw,int flags){
+ assists=flags;
+ double s=sin(yaw),c=cos(yaw);
+ grade=(hillAt(z+.5)-hillAt(z-.5))*c;
+ for(int n=0;n<4;n++){
+  double a=n<2?1.2:-1.48,b=n%2?.79:-.79;
+  double wx=x+a*s+b*c,wz=z+a*c-b*s;
+  road[n]=34000*(hillAt(wz)-hillAt(z)-(wz-z)*(hillAt(z+.5)-hillAt(z-.5)));
+  grip[n]=sin(wx*.55+2*sin(wz*.17))*sin(wz*.31+1.3*sin(wx*.4))>.35?.64:.97;
+ }
+}
+extern "C" void impact(double forward,double right){
+ double vn=forward*longitudinal+right*lateral;
+ if(vn>=0)return;
+ longitudinal-=1.08*vn*forward;
+ lateral-=1.08*vn*right;
+ rate*=.5;
+ for(auto &w:omega)w=longitudinal/.335;
+}
 static int pedals;
 static double thrust;
 static double drivetrain(double speed,int n,double contact,double load){
@@ -43,9 +65,9 @@ static double drivetrain(double speed,int n,double contact,double load){
  for(int j=0;j<8;j++){
   double slip=(omega[n]*radius-contact)/(absd(contact)+1.2);
   double traction=1/(1+12*(absd(slip)>.13?absd(slip)-.13:0));
-  double pressure=slip*contact<0&&absd(slip)>.16&&absd(contact)>2?.23:1;
+  double pressure=(assists&1)&&slip*contact<0&&absd(slip)>.16&&absd(contact)>2?.23:1;
   double fx=.98*load*sin(1.55*atan2(12*slip,1));
-  double w=omega[n]+(drive*traction+coupling-fx*radius)/(960*inertia);
+  double w=omega[n]+(drive*((assists&2)?traction:1)+coupling-fx*radius)/(960*inertia);
   double reduction=(lock?3500:brake*pressure)/(960*inertia);
   omega[n]=w-limit(w,reduction);
   force+=fx*.125;
@@ -67,7 +89,7 @@ extern "C" double advance(double speed,double steer,int hand){
  for(int n=0;n<4;n++){
   double fraction=n<2?1.48/L:1.2/L;
   double target=(n<2?-pitchLoad:pitchLoad)*.5+(n%2?-1:1)*transfer*fraction+aero*.25;
-  double force=mass*9.81*.5*fraction+corners[n].reaction(target);
+  double force=mass*9.81*.5*fraction+corners[n].reaction(target+road[n]);
   loads[n]=force>0?force:0;
   total+=loads[n];
  }
@@ -80,18 +102,23 @@ extern "C" double advance(double speed,double steer,int hand){
    double a=atan2(u*sin(d)-v*cos(d),__builtin_fabs(u*cos(d)+v*sin(d))+2);
    int n=axle*2+(s>0);
    double load=loads[n]*(mass*9.81+aero)/(total+1e-8);
-   double fx=drivetrain(speed,n,u*cos(d)+v*sin(d),load);
-   double usage=limit(fx/(.98*load+1e-8),1);
+   double fx=drivetrain(speed,n,u*cos(d)+v*sin(d),load*grip[n]);
+   double usage=limit(fx/(.98*grip[n]*load+1e-8),1);
    double budget=__builtin_sqrt(1-usage*usage);
    double slip=9.8*a;
    double curve=sin(1.38*atan2(slip-.32*(slip-atan2(slip,1)),1));
-   double force=load*(axle&&hand?.38:.98)*curve*budget;
+   double force=load*grip[n]*(axle&&hand?.38:.98)*curve*budget;
    double forward=fx*cos(d)-force*sin(d),right=fx*sin(d)+force*cos(d);
    thrust+=forward;fy+=right;moment+=x*right-y*forward;
   }
  }
  transfer+=((fy>19000?5900.:fy< -19000?-5900.:fy*.49/1.58)-transfer)*.12;
  lateral+=(fy/mass-speed*rate-.003*lateral*__builtin_fabs(lateral))*dt;
+ if((assists&4)&&!hand&&magnitude>4){
+  double reference=limit(speed*sin(delta)/L,9.5/magnitude);
+  double error=reference-rate;
+  if(absd(error)>.08)moment+=limit(3200*error,1900);
+ }
  rate+=moment/2450*dt;
  if(magnitude<1){rate*=.85;lateral*=.85;}
  return rate;
@@ -101,7 +128,7 @@ extern "C" double integrate(double steer,int keys){
  pedals=keys;
  double yaw=advance(longitudinal,steer,keys&16);
  double drag=.43*longitudinal*absd(longitudinal);
- longitudinal+=((thrust-drag)/1450.+yaw*lateral)/120;
+ longitudinal+=((thrust-drag)/1450.+yaw*lateral-9.81*grade)/120;
  longitudinal-=limit(longitudinal,.014*9.81/120);
  if(absd(longitudinal)<.015&&!(keys&12)){
   longitudinal=0;

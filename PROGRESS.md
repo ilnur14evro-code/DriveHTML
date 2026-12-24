@@ -20,4 +20,6 @@ PHY partial: engine/vehicle.cpp compiled by clang wasm32, lateral four contact f
 
 PHY IN PROGRESS: CI 51436805150 passed previous vehicle. Four damped load responses, longitudinal transfer from observed acceleration, approximate friction budget, lateral tire curve and speed-dependent downforce. No road travel inputs yet. 3600 step regression and load checks added. Original tick still owns driveline/collisions. Next recover explicit signed velocity ABI.
 
-PHY IN PROGRESS: integrated longitudinal wheel torque, automatic shifts, limited slip coupling, slip controls and combined grip. Legacy tick dt=0 observed stationary in existing binary; verify lap gates, contact, reverse HUD and time. No build or Actions per owner. CCD, surface contact, stability assist and integration tests remain.
+PHY IN PROGRESS: integrated longitudinal wheel torque, automatic shifts, limited slip coupling, slip controls and combined grip. Legacy tick dt=0 unverified; verify lap gates, contact, reverse HUD and time. No build or Actions per owner. CCD, surface contact, stability assist and integration tests remain.
+
+PHY IN PROGRESS: per-wheel wet grip and hill residuals based on legacy formulas, slope, switchable ABS/TCS/ESP (yaw moment), map bounds impulse. No build/CI by request. Object CCD and verification of browser terrain/ABI, lap counter remain.
