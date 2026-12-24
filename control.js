@@ -24,7 +24,7 @@ function run(w,h,k,dt){
   const slip=vehicle.sideSpeed()*step;
   m[i]+=slip*Math.cos(m[i+2]);
   m[i+1]-=slip*Math.sin(m[i+2]);
-  sweep(m,i,oldX,oldZ);
+  sweep(m,i,oldX,oldZ,controls[1]*step);
   for(let axis=0;axis<2;axis++){
    if(Math.abs(m[i+axis])<=297)continue;
    const normal=-Math.sign(m[i+axis]),angle=m[i+2];
@@ -32,7 +32,7 @@ function run(w,h,k,dt){
    vehicle.impact(normal*(axis?Math.cos(angle):Math.sin(angle)),normal*(axis?-Math.sin(angle):Math.cos(angle)));
   }
   m[4000175]=vehicle.velocity()*3.6;
-  m[i+2]+=controls[1]*step;
+
   const target=m[i+2]+(turn*Math.min(.105,Math.abs(v)*.008)+.17*controls[1])*lead.value/100;
   const error=target-m[i+3];
   lag+=(Math.atan2(Math.sin(error),Math.cos(error))*81-18*lag)*step;

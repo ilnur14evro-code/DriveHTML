@@ -25,3 +25,5 @@ PHY IN PROGRESS: integrated longitudinal wheel torque, automatic shifts, limited
 PHY IN PROGRESS: per-wheel wet grip and hill residuals based on legacy formulas, slope, switchable ABS/TCS/ESP (yaw moment), map bounds impulse. No build/CI by request. Object CCD and verification of browser terrain/ABI, lap counter remain.
 
 PHY CCD IN PROGRESS: export legacy track.h objects at build; sweep three circles against trunks, lights and expanded building boxes. Disabled when spawn mismatch; spawn alone cannot prove world identity. No rotation sweep, building overlap recovery or runtime verification. No build/Actions requested.
+
+PHY IN PROGRESS: rotational chord subdivision, initial overlap correction for one deepest contact per step. tests/sweep.cjs added but NOT RUN. No multi-contact solver, torque response or validated visual alignment. No build/CI.
