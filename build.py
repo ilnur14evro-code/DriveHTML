@@ -1,5 +1,7 @@
 import subprocess,base64,tempfile
 with tempfile.TemporaryDirectory() as tmp:
+ subprocess.run(['clang++','-std=c++20','-O2','engine/world.cpp','-o',tmp+'/world'],check=True)
+ geometry=subprocess.check_output([tmp+'/world'],text=True)
  out=tmp+'/vehicle.wasm'
  subprocess.run(['clang++','--target=wasm32','-std=c++20','-O3','-nostdlib','-fno-builtin','-Wl,--no-entry,--allow-undefined,--export=impact,--export=surface,--export=integrate,--export=velocity,--export=transmission,--export=advance,--export=sideSpeed,--export=resetVehicle','engine/vehicle.cpp','-o',out],check=True)
  vehicle=base64.b64encode(open(out,'rb').read()).decode()
@@ -11,5 +13,5 @@ s=s.replace("let dt=last?", "frameStats(t,typeof gl!==\"undefined\" \x26\x26 gl?
 start=s.index('let lag=')
 marker='return E.tick(w,h,k,dt)}'
 end=s.index(marker,s.index('let t=Math.min(dt',start))+len(marker)
-s=s[:start]+Path('control.js').read_text().replace('VEHICLE_BYTES',vehicle)+s[end:]
+s=s[:start]+(Path('engine/sweep.js').read_text().replace('WORLD_DATA',geometry)+Path('control.js').read_text().replace('VEHICLE_BYTES',vehicle))+s[end:]
 Path('Racing.html').write_text(s)

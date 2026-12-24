@@ -23,3 +23,5 @@ PHY IN PROGRESS: CI 51436805150 passed previous vehicle. Four damped load respon
 PHY IN PROGRESS: integrated longitudinal wheel torque, automatic shifts, limited slip coupling, slip controls and combined grip. Legacy tick dt=0 unverified; verify lap gates, contact, reverse HUD and time. No build or Actions per owner. CCD, surface contact, stability assist and integration tests remain.
 
 PHY IN PROGRESS: per-wheel wet grip and hill residuals based on legacy formulas, slope, switchable ABS/TCS/ESP (yaw moment), map bounds impulse. No build/CI by request. Object CCD and verification of browser terrain/ABI, lap counter remain.
+
+PHY CCD IN PROGRESS: export legacy track.h objects at build; sweep three circles against trunks, lights and expanded building boxes. Disabled when spawn mismatch; spawn alone cannot prove world identity. No rotation sweep, building overlap recovery or runtime verification. No build/Actions requested.

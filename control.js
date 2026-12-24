@@ -10,7 +10,7 @@ function run(w,h,k,dt){
  const m=cachedState,i=4022454;
  if(dt>.3){controls[0]=0;turn=lag=0;dt=0;}
  dt=Number.isFinite(dt)?Math.max(0,Math.min(dt,.1)):0;
- if(!ready||k&32){vehicle.resetVehicle();ready=true;controls.fill(0);turn=lag=0;return E.tick(w,h,k&32,0)}
+ if(!ready||k&32){vehicle.resetVehicle();ready=true;controls.fill(0);turn=lag=0;const frame=E.tick(w,h,k&32,0);aligned=Math.hypot(m[i]-spawnX,m[i+1]-spawnZ)<.1;return frame}
  const u=((k>>1)&1)-(k&1),step=1/120;
  controls[0]+=dt;
  while(controls[0]+1e-12>=step){
@@ -19,17 +19,19 @@ function run(w,h,k,dt){
   vehicle.surface(m[i],m[i+1],m[i+2],(assistABS.checked?1:0)|(assistTCS.checked?2:0)|(assistESP.checked?4:0));
   controls[1]=vehicle.integrate(turn*sens.value/100,k);
   const v=vehicle.velocity();
-  m[4000175]=v*3.6;
+  const oldX=m[i],oldZ=m[i+1];
   m[i]+=v*step*Math.sin(m[i+2]);m[i+1]+=v*step*Math.cos(m[i+2]);
   const slip=vehicle.sideSpeed()*step;
   m[i]+=slip*Math.cos(m[i+2]);
   m[i+1]-=slip*Math.sin(m[i+2]);
+  sweep(m,i,oldX,oldZ);
   for(let axis=0;axis<2;axis++){
    if(Math.abs(m[i+axis])<=297)continue;
    const normal=-Math.sign(m[i+axis]),angle=m[i+2];
    m[i+axis]=-297*normal;
    vehicle.impact(normal*(axis?Math.cos(angle):Math.sin(angle)),normal*(axis?-Math.sin(angle):Math.cos(angle)));
   }
+  m[4000175]=vehicle.velocity()*3.6;
   m[i+2]+=controls[1]*step;
   const target=m[i+2]+(turn*Math.min(.105,Math.abs(v)*.008)+.17*controls[1])*lead.value/100;
   const error=target-m[i+3];
