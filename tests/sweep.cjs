@@ -3,7 +3,7 @@ const src=fs.readFileSync('engine/sweep.js','utf8');
 function test(obj,x,z,end,rot){
  const f=new Function('WORLD_DATA','vehicle',src+';aligned=true;return sweep;');
  let hits=0;
- f([0,0,[obj]],{impact(){hits++}})(end,0,x,z,rot);
+ f([0,0,[obj]],{contactImpulse(){hits++}})(end,0,x,z,rot);
  return hits;
 }
 let car=[10,0,0];

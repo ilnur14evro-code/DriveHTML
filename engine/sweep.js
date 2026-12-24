@@ -16,7 +16,7 @@ function sweep(state,i,x,z,rotation){
  for(let step=0;step<count;step++){
   const a=angle+rotation*step/count,b=a+rotation/count;
   const sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b);
-  let stop=1,nx=0,nz=0,push=0;
+  let stop=1,nx=0,nz=0,push=0,arm=0;
   const bx=Math.floor(px/16),bz=Math.floor(pz/16);
   for(let ix=bx-1;ix<=bx+1;ix++)for(let iz=bz-1;iz<=bz+1;iz++){
    const group=bins.get(ix*128+iz);
@@ -52,7 +52,7 @@ function sweep(state,i,x,z,rotation){
      const l=Math.hypot(rx+t*ux,rz+t*uz);
      hx=l?(rx+t*ux)/l:1;hz=l?(rz+t*uz)/l:0;
     }
-    if(t<stop||(t===stop&&depth>push)){stop=t;push=depth;nx=hx;nz=hz;}
+    if(t<stop||(t===stop&&depth>push)){stop=t;arm=offset;push=depth;nx=hx;nz=hz;}
    }
   }
   px+=dx/count*stop;pz+=dz/count*stop;
@@ -60,7 +60,7 @@ function sweep(state,i,x,z,rotation){
    const hit=a+(b-a)*stop,sh=Math.sin(hit),ch=Math.cos(hit);
    state[i]=px+nx*(push+.0001);state[i+1]=pz+nz*(push+.0001);
    state[i+2]=hit;
-   vehicle.impact(nx*sh+nz*ch,nx*ch-nz*sh);
+   vehicle.contactImpulse(nx*sh+nz*ch,nx*ch-nz*sh,arm);
    return;
   }
  }

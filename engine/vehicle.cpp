@@ -33,6 +33,22 @@ extern "C" void surface(double x,double z,double yaw,int flags){
   grip[n]=sin(wx*.55+2*sin(wz*.17))*sin(wz*.31+1.3*sin(wx*.4))>.35?.64:.97;
  }
 }
+extern "C" void contactImpulse(double f,double r,double arm){
+ constexpr double m=1450,I=2450;
+ double vn=f*longitudinal+r*(lateral+arm*rate);
+ if(vn>=0)return;
+ double lever=arm*r;
+ double impulse=-1.08*vn/(1/m+lever*lever/I);
+ longitudinal+=f*impulse/m;
+ lateral+=r*impulse/m;
+ rate+=lever*impulse/I;
+ double tangent=-r*longitudinal+f*lateral+(arm*f-1)*rate;
+ double leverT=arm*f-1;
+ double friction=limit(-tangent/(1/m+leverT*leverT/I),.42*impulse);
+ longitudinal-=r*friction/m;
+ lateral+=f*friction/m;
+ rate+=leverT*friction/I;
+}
 extern "C" void impact(double forward,double right){
  double vn=forward*longitudinal+right*lateral;
  if(vn>=0)return;
@@ -120,7 +136,13 @@ extern "C" double advance(double speed,double steer,int hand){
   if(absd(error)>.08)moment+=limit(3200*error,1900);
  }
  rate+=moment/2450*dt;
- if(magnitude<1){rate*=.85;lateral*=.85;}
+ if(magnitude<3){
+  double q=magnitude/3;
+  double blend=q*q*(3-2*q);
+  double slow=speed*sin(delta)/(L*cos(delta));
+  rate=blend*rate+(1-blend)*slow;
+  lateral=blend*lateral+(1-blend)*1.48*slow;
+ }
  return rate;
 }
 

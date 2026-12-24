@@ -33,4 +33,8 @@ int main(){
  double after=velocity();impact(-1,0);assert(velocity()==after);
  surface(10,0,0,7);assert(grade>.2);
  surface(10,0,1.57079632679,0);assert(absd(grade)<1e-8);
+ resetVehicle();lateral=-10;contactImpulse(0,1,1.36);
+ assert(rate>0&&lateral>-10);
+ resetVehicle();longitudinal=-10;lateral=4;contactImpulse(1,0,0);
+ assert(longitudinal>0&&lateral<4);
 }
