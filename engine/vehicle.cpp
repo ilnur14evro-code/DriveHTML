@@ -14,7 +14,45 @@ static Spring corners[4];
 static double lateral,rate,transfer,prevSpeed,ax,loads[4];
 static bool initialized;
 static double limit(double x,double m){return x>m?m:x< -m?-m:x;}
-extern "C" void resetVehicle(){lateral=rate=transfer=ax=0;initialized=false;for(auto &spring:corners){spring.z=spring.dz=0;}}
+static double longitudinal,omega[4],shift;
+static int gear;
+static double absd(double x){return __builtin_fabs(x);}
+extern "C" double velocity(){return longitudinal;}
+extern "C" int transmission(){return gear+1;}
+static int pedals;
+static double thrust;
+static double drivetrain(double speed,int n,double contact,double load){
+ constexpr double ratios[]={3.8,2.38,1.67,1.24,.98,.79};
+ constexpr double radius=.335, inertia=1.65;
+ bool gas=pedals&4,back=pedals&8,lock=n>=2&&(pedals&16);
+ bool braking=(back&&speed>.12)||(gas&&speed<-.12)||(gas&&back);
+ double ratio=(back?3.5:ratios[gear])*3.54;
+ double rpm=absd(speed)*ratio*9.5493/radius;
+ if(!n){
+  if(shift>0)shift-=1./120;
+  else if(back)gear=0;
+  else if(rpm>6600&&gear<5){gear++;shift=.16;}
+  else if(rpm<2550&&gear>0){gear--;shift=.12;}
+ }
+ double torque=490-0.000012*(rpm-4150)*(rpm-4150);
+ if(rpm>7300||shift>0||braking||(!gas&&!back)||(back&&speed< -10))torque=0;
+ double drive=torque*ratio*.89*(back?-1:1)*(n<2?.18:.32);
+ double coupling=limit((omega[n^1]-omega[n])*8,135);
+ double brake=braking?(n<2?1760:1120):0;
+ double force=0;
+ for(int j=0;j<8;j++){
+  double slip=(omega[n]*radius-contact)/(absd(contact)+1.2);
+  double traction=1/(1+12*(absd(slip)>.13?absd(slip)-.13:0));
+  double pressure=slip*contact<0&&absd(slip)>.16&&absd(contact)>2?.23:1;
+  double fx=.98*load*sin(1.55*atan2(12*slip,1));
+  double w=omega[n]+(drive*traction+coupling-fx*radius)/(960*inertia);
+  double reduction=(lock?3500:brake*pressure)/(960*inertia);
+  omega[n]=w-limit(w,reduction);
+  force+=fx*.125;
+ }
+ return force;
+}
+extern "C" void resetVehicle(){longitudinal=shift=gear=pedals=0;for(auto &w:omega)w=0;lateral=rate=transfer=ax=0;initialized=false;for(auto &spring:corners){spring.z=spring.dz=0;}}
 extern "C" double sideSpeed(){return lateral;}
 extern "C" double advance(double speed,double steer,int hand){
  constexpr double dt=1./120,mass=1450,L=2.68;
@@ -22,7 +60,7 @@ extern "C" double advance(double speed,double steer,int hand){
  double delta=.56*steer/(1+.0022*speed*speed);
  if(initialized) ax+=.12*(limit((speed-prevSpeed)/dt,12)-ax);
  initialized=true;prevSpeed=speed;
- double fy=0,moment=0;
+ double fy=0,moment=0;thrust=0;
  const double pitchLoad=mass*ax*.49/L;
  const double aero=.32*speed*speed;
  double total=0;
@@ -42,13 +80,14 @@ extern "C" double advance(double speed,double steer,int hand){
    double a=atan2(u*sin(d)-v*cos(d),__builtin_fabs(u*cos(d)+v*sin(d))+2);
    int n=axle*2+(s>0);
    double load=loads[n]*(mass*9.81+aero)/(total+1e-8);
-   double usage=limit(ax/(9.81*.98),.99);
+   double fx=drivetrain(speed,n,u*cos(d)+v*sin(d),load);
+   double usage=limit(fx/(.98*load+1e-8),1);
    double budget=__builtin_sqrt(1-usage*usage);
    double slip=9.8*a;
    double curve=sin(1.38*atan2(slip-.32*(slip-atan2(slip,1)),1));
    double force=load*(axle&&hand?.38:.98)*curve*budget;
-   fy+=force*cos(d);
-   moment+=force*(x*cos(d)+y*sin(d));
+   double forward=fx*cos(d)-force*sin(d),right=fx*sin(d)+force*cos(d);
+   thrust+=forward;fy+=right;moment+=x*right-y*forward;
   }
  }
  transfer+=((fy>19000?5900.:fy< -19000?-5900.:fy*.49/1.58)-transfer)*.12;
@@ -56,4 +95,17 @@ extern "C" double advance(double speed,double steer,int hand){
  rate+=moment/2450*dt;
  if(magnitude<1){rate*=.85;lateral*=.85;}
  return rate;
+}
+
+extern "C" double integrate(double steer,int keys){
+ pedals=keys;
+ double yaw=advance(longitudinal,steer,keys&16);
+ double drag=.43*longitudinal*absd(longitudinal);
+ longitudinal+=((thrust-drag)/1450.+yaw*lateral)/120;
+ longitudinal-=limit(longitudinal,.014*9.81/120);
+ if(absd(longitudinal)<.015&&!(keys&12)){
+  longitudinal=0;
+  for(auto &w:omega)w=0;
+ }
+ return yaw;
 }

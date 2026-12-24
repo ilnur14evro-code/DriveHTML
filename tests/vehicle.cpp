@@ -23,4 +23,10 @@ int main(){
  assert(loads[0]<1450*9.81*.5*1.48/2.68);
  assert(loads[2]>1450*9.81*.5*1.2/2.68);
  assert(sideSpeed()==0);
+ resetVehicle();
+ for(int i=0;i<720;i++)integrate(0,4);
+ assert(velocity()>15&&transmission()>1);
+ for(int i=0;i<1200;i++)integrate(0,8);
+ assert(velocity()< -1);
+ resetVehicle();assert(velocity()==0);
 }

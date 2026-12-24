@@ -19,3 +19,5 @@ PHY IN PROGRESS: ограничение dt, кэш представления п
 PHY partial: engine/vehicle.cpp compiled by clang wasm32, lateral four contact forces, yaw inertia, load shift. Original longitudinal tick retained. tests/steering.cjs superseded (unexpanded WASM token); tests/vehicle.cpp native. Check reverse speed sign, collision sync and combined forces next. Not full vehicle model.
 
 PHY IN PROGRESS: CI 51436805150 passed previous vehicle. Four damped load responses, longitudinal transfer from observed acceleration, approximate friction budget, lateral tire curve and speed-dependent downforce. No road travel inputs yet. 3600 step regression and load checks added. Original tick still owns driveline/collisions. Next recover explicit signed velocity ABI.
+
+PHY IN PROGRESS: integrated longitudinal wheel torque, automatic shifts, limited slip coupling, slip controls and combined grip. Legacy tick dt=0 observed stationary in existing binary; verify lap gates, contact, reverse HUD and time. No build or Actions per owner. CCD, surface contact, stability assist and integration tests remain.
